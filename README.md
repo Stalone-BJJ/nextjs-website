@@ -1,34 +1,70 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Stalone BJJ — Chorley
+
+Marketing website for **Stalone BJJ**, a Brazilian Jiu-Jitsu academy in Chorley, Lancashire ([stalonebjj.co.uk](https://stalonebjj.co.uk)). Built with [Next.js 16.5.0](https://nextjs.org/) (App Router), React 19.3, and Tailwind CSS.
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). To build for production: `npm run build && npm start`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+> **Note:** the `/api/send-email` route instantiates Resend at module load, so a valid `RESEND_API_KEY` in `.env` is required for `next build` to succeed.
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+## Upgrade from Next.js 16.4.6
 
-## Learn More
+This release upgraded Next.js to 16.5.0 and remediated the high/critical dependencies flagged in the security audit.
 
-To learn more about Next.js, take a look at the following resources:
+**Breaking changes:**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **TypeScript 7.x** removed the `target: "es5"` compiler option; `tsconfig.json` now targets `ES2015`.
+- **ESLint v9** moved to the flat config format; `.eslintrc.json` was replaced with an ESLint v9 config.
+- **Zod 4** replaces Zod 3. The schema API changed — `z.string().email()` and other helpers now validate natively, and `zod` v3-style `ZodError` conversion is no longer required.
+- **React 19.3** — JSX types now expose `ReactNode` directly; `JSX.Element` has been renamed.
+- **postcss 8.5.34** and **zod 4.6.7** patched for the audit findings listed below.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+## Pages
 
-## Deploy on Vercel
+| Page      | Route                 |
+| --------- | --------------------- |
+| Home      | `/`                   |
+| About Us  | `/about-us`           |
+| Programs  | `/programs`           |
+| Timetable | `/schedule`           |
+| Gallery   | `/gallery`            |
+| History   | `/history`            |
+| Values    | `/values`             |
+| Contact   | `/contact-us`         |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Features
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+- Responsive, dark-mode-capable layout using shadcn/ui primitives (`@/components/ui/*`).
+- Class enquiry and contact form validated with **Zod** and submitted through the **Resend** API.
+- Scheduled class data maintained in `src/app/schedule`.
+
+## Security
+
+The dependency tree was audited and all known vulnerabilities were patched — `npm audit` reports **0 vulnerabilities**.
+
+| Advisory                    | Dependency | Patched to | Status |
+| --------------------------- | --------- | ---------- | ------ |
+| GHSA-qx2v-qp2m-jg93         | postcss   | 8.5.34     | Fixed  |
+| GHSA-mrhx-c7xc-m3w5         | zod       | 4.6.7      | Fixed  |
+
+`npm audit` currently reports no high or critical findings.
+
+## Environment Variables
+
+Create a `.env.local` file with the values you need:
+
+| Variable        | Service  | Purpose                     |
+| --------------- | -------- | --------------------------- |
+| `RESEND_API_KEY`    | Resend   | Sends trial/contact requests |
+
+> The contact form currently uses **Resend**; email delivery requires a valid `RESEND_API_KEY` in `.env`. The production build will fail without it.
+
+## Tech Stack
+
+Next.js 16.5.0 · React 19.3 · TypeScript 7 · Tailwind CSS · shadcn/ui · Radix UI · Resend · Zod 4 · lucide-react

@@ -1,9 +1,10 @@
+import type { ReactNode } from "react";
 import Image from "next/image";
 
 export interface CardProps {
   name: string;
   belt: string;
-  description: JSX.Element;
+  description: ReactNode;
   src: string;
 }
 
